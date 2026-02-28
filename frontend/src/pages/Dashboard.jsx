@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import API from "../api";
 
 function Dashboard() {
-  const API = import.meta.env.VITE_API_URL;
-
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
 
@@ -25,48 +23,41 @@ function Dashboard() {
     userRole = decoded.role;
   }
 
-  useEffect(() => {
-    fetchEmployees();
-    fetchDepartments();
-  }, []);
-
+  // ================= FETCH EMPLOYEES =================
   const fetchEmployees = async () => {
     try {
-      const res = await axios.get(`${API}/employees`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await API.get("/employees");
       setEmployees(res.data);
     } catch (err) {
-      alert("Unauthorized");
-      localStorage.removeItem("token");
-      window.location.href = "/";
+      console.log(err);
     }
   };
 
+  // ================= FETCH DEPARTMENTS =================
   const fetchDepartments = async () => {
     try {
-      const res = await axios.get(`${API}/departments`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await API.get("/departments");
       setDepartments(res.data);
     } catch (err) {
       console.log(err);
     }
   };
 
+  // ================= LOAD ON PAGE OPEN =================
+  useEffect(() => {
+    fetchEmployees();
+    fetchDepartments();
+  }, []);
+
+  // ================= HANDLE INPUT =================
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // ================= ADD EMPLOYEE =================
   const handleAddEmployee = async () => {
     try {
-      await axios.post(
-        `${API}/employees`,
-        formData,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      await API.post("/employees", formData);
 
       setFormData({
         first_name: "",
@@ -84,20 +75,17 @@ function Dashboard() {
     }
   };
 
+  // ================= DELETE EMPLOYEE =================
   const handleDelete = async (id) => {
     try {
-      await axios.delete(
-        `${API}/employees/${id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      await API.delete(`/employees/${id}`);
       fetchEmployees();
     } catch (err) {
       alert("Delete failed (Admin only)");
     }
   };
 
+  // ================= LOGOUT =================
   const handleLogout = () => {
     localStorage.removeItem("token");
     window.location.href = "/";
@@ -139,7 +127,7 @@ function Dashboard() {
         
         <h2>Employee Dashboard</h2>
 
-        {/* Add Employee Card */}
+        {/* Add Employee */}
         <div style={{
           background: "white",
           padding: "20px",
@@ -180,7 +168,7 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* Employee List Card */}
+        {/* Employee List */}
         <div style={{
           background: "white",
           padding: "20px",

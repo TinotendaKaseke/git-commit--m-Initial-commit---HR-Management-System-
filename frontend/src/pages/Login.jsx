@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import API from "../api";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
@@ -7,19 +7,25 @@ function Login() {
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = async () => {
-    try {
-      const res = await axios.post("http://localhost:5000/auth/login", {
-        email,
-        password,
-      });
+  const handleLogin = async (e) => {
+  e.preventDefault();
 
-      localStorage.setItem("token", res.data.token);
-      navigate("/dashboard");
-    } catch (err) {
-      alert("Login failed");
-    }
-  };
+  try {
+    const response = await API.post("/login", {
+      email,
+      password,
+    });
+
+    localStorage.setItem("token", response.data.token);
+
+    alert("Login successful!");
+    window.location.href = "/dashboard";
+
+  } catch (error) {
+    alert("Login failed");
+    console.error(error);
+  }
+};
 
   return (
     <div style={{ padding: "50px" }}>
